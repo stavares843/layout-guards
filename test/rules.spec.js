@@ -21,11 +21,12 @@ test.describe('visually-hidden patterns, one at a time', () => {
   });
 
   test('a 1x1 box with overflow hidden hides its text, without any clip', async ({ page }) => {
+    // tolerance 0, so the box does not also count as a collapsed clip.
     const span = (size) => `<span class="h" style="position:absolute;${size};overflow:hidden;white-space:nowrap">Search terms</span>`;
     await page.setContent(`${HEAD}<div style="position:relative;padding:16px">${span('width:1px;height:1px')}</div>`);
-    await expectLayoutGuards(page);
+    await expectLayoutGuards(page, { tolerance: 0 });
     await page.setContent(`${HEAD}<div style="position:relative;padding:16px">${span('width:2px;height:2px')}</div>`);
-    expect(failing(await checkLayout(page))).toEqual(['clippedContent']);
+    expect(failing(await checkLayout(page, { tolerance: 0 }))).toEqual(['clippedContent']);
   });
 
   test('clip-path: inset(50%) and circle(0) hide an element', async ({ page }) => {
@@ -82,8 +83,12 @@ test('ellipsis text passes when an ancestor carries the full text in a title', a
 });
 
 test('overflow on an inline element clips nothing', async ({ page }) => {
-  await page.setContent(`${HEAD}<p style="margin:16px">Logo: <span style="overflow:hidden"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="600" height="40" style="background:#89a"></span></p>`);
-  await expectLayoutGuards(page, { checks: ['clippedContent', 'unreachableOverflow'] });
+  // The inline-block starts 30px before the span's own box; an inline box's
+  // overflow does not apply, so nothing is cut.
+  await page.setContent(`${HEAD}<p style="margin:16px 0 0 60px"><span class="s" style="overflow:hidden">A<b style="display:inline-block;margin-left:-40px;width:60px;background:#ccc">b</b></span></p>`);
+  await expectLayoutGuards(page, { checks: ['clippedContent'] });
+  await page.evaluate(() => (/** @type {HTMLElement} */ (document.querySelector('.s')).style.display = 'inline-block'));
+  expect(failing(await checkLayout(page, { checks: ['clippedContent'] }))).toEqual(['clippedContent']);
 });
 
 test('the label of a control comes from aria-labelledby when there is no aria-label', async ({ page }) => {
