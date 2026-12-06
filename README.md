@@ -196,12 +196,29 @@ Every check ignores elements that are hidden on purpose: `display: none`,
 `visibility: hidden`, `opacity: 0`, `aria-hidden="true"`, `inert`, collapsed
 content (inside a `content-visibility: hidden` box, `hidden="until-found"`, or
 a closed `<details>` other than its summary), and the visually-hidden patterns (`clip: rect(...)` on a positioned element,
-`clip-path: inset(50%)`, a 1x1px box with overflow hidden). A box parked
-entirely outside the viewport or entirely outside its clipping ancestor (a skip
-link at `left: -9999px`, an off-canvas drawer, a collapsed accordion, the next
-slide of a carousel) is treated as hidden on purpose too. Only boxes that are
-partly visible are reported, because that is where something was meant to show
-and does not.
+`clip-path: inset(50%)`, a 1x1px box with overflow hidden).
+
+A box that is entirely out of sight, wholly outside its clipping ancestor or
+wholly past an edge of the viewport that the page cannot scroll to, is
+reported: nothing on the page brings it back. It is left alone when something
+says it was parked there on purpose:
+
+- it is 1000px or more past the edge (a skip link at `left: -9999px`);
+- the clipping box is collapsed to zero on that axis (a closed menu or
+  accordion at `height: 0`);
+- it, or an ancestor inside the clip, is positioned `absolute` or `fixed` (a
+  skip link at `top: -40px`, a parked tooltip or dropdown, a drawer at
+  `right: -300px`);
+- it, or an ancestor inside the clip, has a `transform` or `translate` (an
+  off-canvas drawer, a slider track moved by a transform);
+- `text-indent` is set on it, on the clip or in between (image replacement);
+- a scroll container is the nearest box on that axis: content entirely before
+  its start is not reported, and content past its end can be scrolled to.
+
+Of the boxes that remain, controls and boxes that paint something (text,
+media, a background, a border or a shadow) are reported, and empty boxes are
+not. `tapTargets` never measures a target that is entirely out of sight,
+parked or not.
 
 **unreachableOverflow.** A box that sticks out past an edge of the viewport,
 or past the start of its scroll container, where nothing can scroll to it. Both
@@ -275,11 +292,18 @@ controls. A checkbox or radio is measured together with its label.
 - Reachability assumes horizontal writing modes. Right-to-left documents and
   containers, and `row-reverse` and `column-reverse` scroll containers, are
   handled; vertical writing modes are not.
+- An absolutely or fixed positioned box that ends up entirely outside its
+  clip, such as a dropdown opened wholly below a short `overflow: hidden`
+  card, is taken as parked and not reported. Partly cut, it is reported.
 - `fixedOverlap` scrolls inner scroll containers to bring controls into view
   and does not restore their positions (it restores the window's).
 
 ### Known false positives
 
+- **Hand-rolled hiding.** A box moved entirely out of sight on purpose by
+  something other than the signals above (a small negative margin, a slider
+  track moved by `margin-left` or by `left` on a relatively positioned track)
+  is reported. Use `exclude`, or move it with a transform.
 - **Intentional crops.** A hero image cropped by `overflow: hidden`, a logo
   marquee or ticker, or a transform-based slider whose current slide is partly
   visible is reported by `clippedContent`. Use `exclude` for these.

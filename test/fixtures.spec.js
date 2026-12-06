@@ -21,7 +21,7 @@ for (const viewport of VIEWPORTS) {
           const got = res.results[check];
           expect(got, res.report).toHaveLength(wanted.length);
           for (const w of wanted) {
-            const o = got.find((g) => matches(g.label, w.label));
+            const o = got.find((g) => matches(g.label, w.label) && (!w.message || matches(g.message, w.message)));
             expect(o, `no ${check} offender labelled ${w.label}\n${res.report}`).toBeTruthy();
             if (!o) continue;
             expect(o.check).toBe(check);

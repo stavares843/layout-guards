@@ -39,7 +39,13 @@ const CASES = [
   },
   {
     name: 'carousel',
-    fails: { clippedContent: [{ label: 'div.slide', culprit: 'div.slider', side: 'right' }] },
+    // Slide two is cut; slide three is entirely hidden, with nothing to bring it in.
+    fails: {
+      clippedContent: [
+        { label: 'div.slide', message: /^cut \d+px on the right by div\.slider/, culprit: 'div.slider', side: 'right' },
+        { label: 'div.slide', message: /^entirely past the right edge of div\.slider/, culprit: 'div.slider', side: 'right' },
+      ],
+    },
   },
   {
     name: 'ellipsis',
@@ -47,6 +53,25 @@ const CASES = [
       clippedContent: [
         { label: /^p\.name "Quarterly/, culprit: 'p.name', side: 'right' },
         { label: /^p\.summary "The review/, culprit: 'p.summary', side: 'bottom' },
+      ],
+    },
+  },
+  {
+    // A short card hides its whole call to action.
+    name: 'card-button',
+    fails: {
+      clippedContent: [
+        { label: 'a "Buy now"', culprit: 'div.card.product', side: 'bottom', message: /^entirely past the bottom edge of div\.card\.product \(overflow:hidden\)/ },
+      ],
+    },
+  },
+  {
+    // The second column, with the checkout button, sits wholly past the right
+    // edge, and body { overflow-x: hidden } removes the way to it.
+    name: 'two-column',
+    fails: {
+      unreachableOverflow: [
+        { label: 'div.col.summary', culprit: 'body', side: 'right', message: /^is entirely past the right edge of the viewport, cut by body/ },
       ],
     },
   },
