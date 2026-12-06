@@ -3,6 +3,8 @@
 In-page layout checks for Playwright and Cypress that catch broken mobile and
 responsive layouts which the usual `scrollWidth <= innerWidth` check misses.
 
+![Terminal animation of layout-guards running](https://raw.githubusercontent.com/stavares843/layout-guards/main/docs/layout-guards.gif)
+
 One browser-side module does the work; the Playwright and Cypress adapters only
 inject it and format the result. Each check returns a list of offenders with a
 CSS selector path, a short label, the bounding box, the ancestor responsible
