@@ -49,6 +49,8 @@ export interface Offender {
   side: 'left' | 'right' | 'top' | 'bottom' | null;
   /** The text after the label in the report line. */
   message: string;
+  /** fixedOverlap only: the share of the 3x3 probe points that are covered, 0 to 1. */
+  covered?: number;
 }
 
 export type LayoutResults = Partial<Record<CheckName, Offender[]>>;

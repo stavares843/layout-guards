@@ -40,3 +40,62 @@ test.describe('scroll positions', () => {
     expect(await page.evaluate(() => scrollY)).toBe(1500);
   });
 });
+
+test.describe('probing', () => {
+  test('a bar over the lower part of a tall button is found off centre, with the covered share', async ({ page }) => {
+    await page.setContent(`${HEAD}<main>${TALL}<button class="save" style="display:block;width:200px;height:80px;margin:0">Save</button>
+      <div style="height:34px"></div></main>
+      <nav class="bar" style="position:fixed;bottom:0;left:0;right:0;height:64px;background:#222"></nav>`);
+    const res = await checkLayout(page, { checks: ['fixedOverlap'] });
+    expect(res.results.fixedOverlap).toHaveLength(1);
+    const o = res.results.fixedOverlap[0];
+    expect(o).toMatchObject({ label: 'button "Save"', px: 30, covered: 0.33, culprit: { label: 'nav.bar', reason: 'position:fixed' } });
+    expect(o.message).toBe('covered 30px by nav.bar (position:fixed) even when scrolled into view (3 of 9 points)');
+  });
+
+  test('a fully covered control reports a covered share of 1', async ({ page }) => {
+    await page.goto('/bottom-bar-broken');
+    const res = await checkLayout(page, { checks: ['fixedOverlap'] });
+    expect(res.results.fixedOverlap[0]).toMatchObject({ label: 'button "Save"', covered: 1 });
+  });
+
+  test('the box is in document coordinates, not where the probe scrolled it', async ({ page }) => {
+    await page.setContent(`${HEAD}<main style="padding:16px">${TALL}<button class="pay" style="width:100px;height:44px">Pay</button></main>
+      <div class="cookie" style="position:fixed;left:0;right:0;bottom:0;height:120px;background:#fff"></div>`);
+    const res = await checkLayout(page, { checks: ['fixedOverlap'] });
+    const docBox = await page.locator('.pay').evaluate((b) => {
+      const r = b.getBoundingClientRect();
+      return { x: Math.round(r.left + scrollX), y: Math.round(r.top + scrollY), width: Math.round(r.width), height: Math.round(r.height) };
+    });
+    expect(res.results.fixedOverlap[0].box).toEqual(docBox);
+    expect(docBox.y).toBe(2016);
+  });
+
+  test('a fixed box inside the control\'s own fixed bar does not count as covering it', async ({ page }) => {
+    await page.setContent(`${HEAD}<main style="padding:16px">${TALL}</main>
+      <nav class="bar" style="position:fixed;left:0;right:0;bottom:0;height:64px;background:#eee;padding:10px">
+        <button style="width:120px;height:44px">Save</button>
+        <div class="badge" style="position:fixed;left:0;bottom:0;width:150px;height:30px;background:#fd0">3 changes</div></nav>`);
+    await expectLayoutGuards(page, { checks: ['fixedOverlap'] });
+    // The same badge outside the bar covers the button.
+    await page.evaluate(() => document.body.appendChild(document.querySelector('.badge')));
+    const res = await checkLayout(page, { checks: ['fixedOverlap'] });
+    expect(res.results.fixedOverlap.map((o) => [o.label, o.culprit.label])).toEqual([['button "Save"', 'div.badge']]);
+  });
+
+  test('a sticky header over its own nested sticky toolbar is not a cover', async ({ page }) => {
+    await page.setContent(`${HEAD}<header style="position:sticky;top:0;height:100px;background:#ddd">
+      <a href="#home" style="display:inline-block;width:100px;height:44px">Home</a>
+      <div style="position:sticky;top:0;margin-top:-44px;height:20px;width:150px;background:#fd0">notice</div></header>
+      <main style="padding:16px">${TALL}</main>`);
+    await expectLayoutGuards(page, { checks: ['fixedOverlap'] });
+  });
+
+  test('a disabled control is not probed', async ({ page }) => {
+    await page.setContent(`${HEAD}<main style="padding:16px">${TALL}<button class="b" disabled style="width:100px;height:44px">Pay</button></main>
+      <div style="position:fixed;left:0;right:0;bottom:0;height:120px;background:#fff"></div>`);
+    await expectLayoutGuards(page, { checks: ['fixedOverlap'] });
+    await page.evaluate(() => document.querySelector('.b').removeAttribute('disabled'));
+    expect((await checkLayout(page, { checks: ['fixedOverlap'] })).count).toBe(1);
+  });
+});

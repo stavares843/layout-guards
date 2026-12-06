@@ -11,7 +11,7 @@ CSS selector path, a short label, the bounding box, the ancestor responsible
 ```
 /settings @ 375px
   ✗ clippedContent  table.billing-history  cut 212px on the right by div.card (overflow:hidden), no scroll path
-  ✗ fixedOverlap    button "Save"  covered 38px by nav.bottom-bar (position:fixed) even when scrolled into view
+  ✗ fixedOverlap    button "Save"  covered 38px by nav.bottom-bar (position:fixed) even when scrolled into view (6 of 9 points)
 ```
 
 ## Why the scrollWidth check is not enough
@@ -263,9 +263,10 @@ excuses the lock.
 **fixedOverlap.** Each control (`a[href]`, `button`, `input`, `select`,
 `textarea`, `summary`, `[role=button]`, other widget roles, and `[tabindex]`
 other than `-1`) is scrolled to the centre of the viewport, as far as the page
-allows, and probed with `elementFromPoint` at its centre. If a fixed or sticky
-element that does not contain the control is on top, it is reported with the
-overlap in pixels. For the last control on a page, "as far as the page allows"
+allows, and probed with `elementFromPoint` at a 3x3 grid of points inset from
+its edges. If a fixed or sticky element that does not contain the control is
+on top at any of them, it is reported with the overlap in pixels and, in
+`covered`, the share of the points that are covered (0 to 1). For the last control on a page, "as far as the page allows"
 is the page scrolled to its end. A fixed overlay with `pointer-events: none`
 lets taps through and is not reported. While a dialog is open only the controls
 inside it are probed. The check scrolls the page, and any container on
