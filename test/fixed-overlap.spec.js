@@ -91,6 +91,17 @@ test.describe('probing', () => {
     await expectLayoutGuards(page, { checks: ['fixedOverlap'] });
   });
 
+  test('while a modal is open, only the controls inside it are probed', async ({ page }) => {
+    await page.setContent(`${HEAD}<main style="padding:16px"><button style="width:100px;height:44px">Behind</button>${TALL}</main>
+      <div class="backdrop" style="position:fixed;inset:0;background:rgba(0,0,0,.5)">
+        <div role="dialog" aria-modal="true" style="margin:100px auto;width:250px;background:#fff;padding:16px">
+          <button style="width:100px;height:44px">OK</button></div></div>`);
+    await expectLayoutGuards(page, { checks: ['fixedOverlap'] });
+    await page.evaluate(() => document.querySelector('[role=dialog]').removeAttribute('aria-modal'));
+    const res = await checkLayout(page, { checks: ['fixedOverlap'] });
+    expect(labels(res.results.fixedOverlap)).toEqual(['button "Behind"']);
+  });
+
   test('a disabled control is not probed', async ({ page }) => {
     await page.setContent(`${HEAD}<main style="padding:16px">${TALL}<button class="b" disabled style="width:100px;height:44px">Pay</button></main>
       <div style="position:fixed;left:0;right:0;bottom:0;height:120px;background:#fff"></div>`);

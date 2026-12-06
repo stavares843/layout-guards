@@ -256,9 +256,12 @@ is `false`.
 
 **scrollLock.** The document cannot scroll (`overflow: hidden` or `clip` on the
 viewport through `html` or `body`, or `position: fixed` on `body`) while
-content extends below the viewport, and no dialog is open. A visible
-`[role=dialog]`, `[role=alertdialog]`, `dialog[open]` or `[aria-modal=true]`
-excuses the lock.
+content extends below the viewport, and no modal dialog is open. Only a modal
+excuses the lock: a visible `[aria-modal="true"]`, or a `<dialog>` opened with
+`showModal()`. A cookie banner with `role="dialog"`, or a dialog opened with
+`show()`, is not modal and does not. When `html` clips and `body` is itself a
+scroll container no taller than the viewport (an app shell), `body` is the
+scroller and that is not a lock.
 
 **fixedOverlap.** Each control (`a[href]`, `button`, `input`, `select`,
 `textarea`, `summary`, `[role=button]`, other widget roles, and `[tabindex]`
@@ -268,8 +271,8 @@ its edges. If a fixed or sticky element that does not contain the control is
 on top at any of them, it is reported with the overlap in pixels and, in
 `covered`, the share of the points that are covered (0 to 1). For the last control on a page, "as far as the page allows"
 is the page scrolled to its end. A fixed overlay with `pointer-events: none`
-lets taps through and is not reported. While a dialog is open only the controls
-inside it are probed. The check scrolls the page, and any container on
+lets taps through and is not reported. While a modal dialog is open only the
+controls inside it are probed. The check scrolls the page, and any container on
 the way, overflow: hidden ones included, and puts every scroll position back
 afterwards.
 
