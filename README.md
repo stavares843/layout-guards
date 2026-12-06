@@ -1,0 +1,321 @@
+# layout-guards
+
+In-page layout checks for Playwright and Cypress that catch broken mobile and
+responsive layouts which the usual `scrollWidth <= innerWidth` check misses.
+
+One browser-side module does the work; the Playwright and Cypress adapters only
+inject it and format the result. Each check returns a list of offenders with a
+CSS selector path, a short label, the bounding box, the ancestor responsible
+(if any) and how many pixels are cut, covered or out of reach.
+
+```
+/settings @ 375px
+  ✗ clippedContent  table.billing-history  cut 212px on the right by div.card (overflow:hidden), no scroll path
+  ✗ fixedOverlap    button "Save"  covered 38px by nav.bottom-bar (position:fixed) even when scrolled into view
+```
+
+## Why the scrollWidth check is not enough
+
+The common responsive check is:
+
+```js
+expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+```
+
+It answers one question: does the page scroll sideways? A layout can be broken
+on a phone and still pass it. Five common cases, one per check:
+
+1. **Content pushed off the left edge** (`unreachableOverflow`). A negative
+   margin or `transform: translateX(-30%)` moves part of a box past the left
+   edge. The document never scrolls to negative positions, so `scrollWidth` does
+   not grow and the text there is gone. The same goes for content past the right
+   edge once `body { overflow-x: hidden }` has been added to "fix" the
+   horizontal scroll: the page no longer scrolls sideways, and the content is
+   still cut.
+2. **Content cut by `overflow: hidden`** (`clippedContent`). A wide table in a
+   card with `overflow: hidden` loses its last columns. The card fits the
+   viewport, so the page does not scroll sideways. A title cut by an ellipsis
+   with no `title` to read it in full is the text version of the same bug.
+3. **A stuck scroll lock** (`scrollLock`). A modal sets `overflow: hidden` on
+   `body` and the close handler forgets to remove it. The page has no
+   horizontal overflow at all; it just cannot scroll down any more.
+4. **A fixed bar covering the last button** (`fixedOverlap`). A bottom
+   navigation bar or cookie banner sits on top of the Save button, even with
+   the page scrolled to its end. Nothing overflows.
+5. **Tap targets too small for a finger** (`tapTargets`). Three 24px icon
+   buttons in a row fit any viewport and are still hard to hit on a phone.
+
+layout-guards is a complement to the scrollWidth check, not a replacement:
+content past the right edge that the document can scroll to is reachable, so
+`unreachableOverflow` does not report it. Keep the one-line check if you also
+want "no horizontal scroll at all".
+
+## Install
+
+```sh
+npm install --save-dev layout-guards
+```
+
+`@playwright/test` and `cypress` are optional peer dependencies: install the
+one you use. Node 20 or later.
+
+## Playwright
+
+```js
+import { test } from '@playwright/test';
+import { expectLayoutGuards, checkLayout } from 'layout-guards/playwright';
+
+test('settings fits a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto('/settings');
+  await expectLayoutGuards(page); // throws with the report on any offender
+});
+
+test('only the cut content, ignoring the chat widget', async ({ page }) => {
+  await page.goto('/settings');
+  const res = await checkLayout(page, { checks: ['clippedContent'], exclude: '#chat-widget' });
+  // res.ok, res.count, res.results, res.report, res.path, res.width, res.height
+});
+```
+
+The error thrown by `expectLayoutGuards` carries the report in its message and
+the full result in `err.layout`.
+
+### Routes x widths
+
+`layoutMatrix` generates one test per route and viewport width (320, 375, 414
+and 768 by default):
+
+```js
+// layout.spec.js
+import { test } from '@playwright/test';
+import { layoutMatrix } from 'layout-guards/playwright';
+
+layoutMatrix({
+  test, // pass your own when it is extended with fixtures (a logged-in page, for one)
+  routes: ['/', '/pricing', { path: '/settings', options: { exclude: '.map' } }],
+  viewports: [320, 375, 414, 768], // or { width, height }
+  options: { minTapSize: 44 },
+  beforeCheck: async (page) => {
+    await page.getByRole('button', { name: 'Accept cookies' }).click();
+  },
+});
+```
+
+Tests are named `"/settings @ 375px"` inside a `layout` describe block. Heights
+default to a phone or tablet that has that width (568, 667, 896, 1024).
+
+## Cypress
+
+```js
+// cypress/support/e2e.js
+import 'layout-guards/cypress';
+```
+
+```js
+it('settings fits a phone', () => {
+  cy.viewport(375, 667);
+  cy.visit('/settings');
+  cy.checkLayout(); // fails the test with the report on any offender
+});
+
+it('reads the result instead of failing', () => {
+  cy.visit('/settings');
+  cy.checkLayout({ failOnOffenders: false }).then((res) => {
+    expect(res.results.tapTargets).to.have.length(0);
+  });
+});
+```
+
+`cy.checkLayout` runs against the application window, writes one line to the
+command log (the details are in the console props) and yields the same shape as
+`checkLayout` in Playwright. For TypeScript, the import also adds the command
+to `Cypress.Chainable`.
+
+## Other runners
+
+The core is a single self-contained function. It runs anywhere you can execute
+a function in the page:
+
+```js
+const { runLayoutGuards, formatReport } = require('layout-guards');
+
+const results = await page.evaluate(runLayoutGuards, { checks: ['scrollLock'] });
+console.log(formatReport(results, { path: '/settings', width: 375 }));
+```
+
+`runLayoutGuards(options, win)` takes the window as an optional second argument,
+which is how the Cypress adapter points it at the application frame.
+
+## Report format
+
+One header per page, `<path> @ <width>px`, then one line per offender:
+
+```
+  ✗ <check>  <label>  <message>
+```
+
+The label is `tag "accessible name"` for controls (`button "Save"`) and
+`tag.class` otherwise (`table.billing-history`). Pass `verbose: true` to add the
+selector path of each offender on the line below it.
+
+Each offender in `results` looks like this:
+
+```js
+{
+  check: 'clippedContent',
+  selector: 'body > main > div.card > table.billing-history', // CSS selector path
+  label: 'table.billing-history',
+  box: { x: 32, y: 120, width: 520, height: 140 },          // document coordinates
+  culprit: { selector: 'body > main > div.card', label: 'div.card', reason: 'overflow:hidden' },
+  px: 212,          // px cut, covered, out of reach, or missing from the tap size
+  side: 'right',    // 'left' | 'right' | 'top' | 'bottom' | null
+  message: 'cut 212px on the right by div.card (overflow:hidden), no scroll path',
+}
+```
+
+## Options
+
+| Option | Default | |
+| --- | --- | --- |
+| `checks` | all five | Which checks to run: `unreachableOverflow`, `clippedContent`, `scrollLock`, `fixedOverlap`, `tapTargets`. |
+| `exclude` | none | A selector or a list. Matching elements and their descendants are skipped; an excluded fixed element no longer counts as covering anything. |
+| `minTapSize` | `44` | Minimum tap target size in CSS px: a number, or `{ width, height }`. |
+| `allowEllipsisWithTitle` | `true` | Accept ellipsis or line-clamp text when a `title` or `aria-label` on the element (or an ancestor) carries the full text. |
+| `root` | `body` | Only check elements inside this root. A selector; Cypress also accepts an element. `scrollLock` always looks at the whole document. |
+| `tolerance` | `1` | Sub-pixel slack before something counts as out of bounds. |
+| `touch` | `'auto'` | When `tapTargets` runs. `'auto'`: a coarse pointer, a touch screen, or a viewport up to 768px wide. `true` or `false` to force it. |
+| `tapSpacing` | `true` | Apply the WCAG 2.5.8 spacing exception to small targets. |
+| `verbose` | `false` | Adapters only: add selector paths to the report. |
+| `failOnOffenders` | `true` | Cypress only: set `false` to read the result instead of failing. |
+
+## What each check reports, and what it skips
+
+Every check ignores elements that are hidden on purpose: `display: none`,
+`visibility: hidden`, `opacity: 0`, `aria-hidden="true"`, `inert`, and the
+visually-hidden patterns (`clip: rect(...)` on a positioned element,
+`clip-path: inset(50%)`, a 1x1px box with overflow hidden). A box parked
+entirely outside the viewport or entirely outside its clipping ancestor (a skip
+link at `left: -9999px`, an off-canvas drawer, a collapsed accordion, the next
+slide of a carousel) is treated as hidden on purpose too. Only boxes that are
+partly visible are reported, because that is where something was meant to show
+and does not.
+
+**unreachableOverflow.** A box that sticks out past the left or right edge of
+the viewport, or past the start of its horizontal scroll container, where
+nothing can scroll to it. Content past the right edge is reachable when the
+document can scroll sideways, and content past the end of an `overflow-x: auto`
+container is reachable by scrolling the container, so a horizontal scroll
+carousel passes. `position: fixed` boxes do not scroll with the page, so they
+are judged against the viewport alone. Absolutely and fixed positioned boxes
+are matched to their real containing block, so a dropdown that escapes a
+clipping parent is judged where it actually is. Only the outermost offending
+box is reported, not each of its descendants.
+
+**clippedContent.** A box, or the text of an element, cut by an ancestor with
+`overflow: hidden` or `clip` (or `contain: paint`) with no scroll container in
+between. Text that runs past its own box (`white-space: nowrap`, a long word)
+counts. A box cut on a side where it paints nothing (no background, border,
+text or media in the cut strip) is not reported, so negative-margin gutter rows
+inside a clipping container pass. Ellipsis and line-clamp text pass when a
+`title` or `aria-label` carries the full text, unless `allowEllipsisWithTitle`
+is `false`.
+
+**scrollLock.** The document cannot scroll (`overflow: hidden` or `clip` on the
+viewport through `html` or `body`, or `position: fixed` on `body`) while
+content extends below the viewport, and no dialog is open. A visible
+`[role=dialog]`, `[role=alertdialog]`, `dialog[open]` or `[aria-modal=true]`
+excuses the lock.
+
+**fixedOverlap.** Each control (`a[href]`, `button`, `input`, `select`,
+`textarea`, `summary`, `[role=button]`, other widget roles, and `[tabindex]`
+other than `-1`) is scrolled to the centre of the viewport, as far as the page
+allows, and probed with `elementFromPoint` at its centre. If a fixed or sticky
+element that does not contain the control is on top, it is reported with the
+overlap in pixels. For the last control on a page, "as far as the page allows"
+is the page scrolled to its end. A fixed overlay with `pointer-events: none`
+lets taps through and is not reported. While a dialog is open only the controls
+inside it are probed. The check scrolls the page and restores the window's
+scroll position afterwards.
+
+**tapTargets.** Controls smaller than `minTapSize` on a touch or narrow
+viewport. Exempt: a link that sits inline in a sentence, a small target with no
+other target inside a circle of the minimum diameter around its centre (the
+WCAG 2.5.8 spacing exception), a small target inside a larger one, and disabled
+controls. A checkbox or radio is measured together with its label.
+
+## Limits
+
+- It does not judge aesthetics. A layout can pass every check and still look
+  wrong; that is what visual review and screenshot diffs are for.
+- It does not detect text overlapping other text, or boxes overlapping each
+  other outside the fixed and sticky case.
+- It does not check colour contrast or other accessibility rules. Use
+  [axe-core](https://github.com/dequelabs/axe-core) for those.
+- It measures the page as it is when called. Run it after the page has settled
+  (data loaded, fonts in, animations finished), and again after opening menus
+  or dialogs if those states matter.
+- Content inside iframes and shadow roots is not checked.
+- Horizontal reachability assumes horizontal writing modes. Right-to-left
+  documents and containers, and `row-reverse` scroll containers, are handled;
+  vertical writing modes are not.
+- `fixedOverlap` scrolls inner scroll containers to bring controls into view
+  and does not restore their positions (it restores the window's).
+
+### Known false positives
+
+- **Intentional crops.** A hero image cropped by `overflow: hidden`, a logo
+  marquee or ticker, or a transform-based slider whose current slide is partly
+  visible is reported by `clippedContent`. Use `exclude` for these.
+- **Invisible hit areas.** A small icon with a larger hit area from padding on
+  a wrapper is measured by its own box; one enlarged with a `::before`
+  pseudo-element cannot be seen from the DOM and is reported by `tapTargets`.
+- **44px is strict.** Most sites have 16 to 32px tall navigation and footer
+  links. 44x44 is the WCAG 2.5.5 (AAA) size and common platform guidance; the
+  WCAG 2.2 AA minimum is 24x24. Set `minTapSize: 24` if that is your bar.
+- **The touch heuristic.** `touch: 'auto'` treats any viewport up to 768px wide
+  as touch. A narrow desktop window is checked as a phone.
+
+## How it compares
+
+- **Lighthouse content-width.** Lighthouse's `content-width` audit compares the
+  width of the page content with the viewport. It is the same page-level signal
+  as the scrollWidth check, and it shares that check's blind spots above.
+- **axe-core `target-size`.** axe checks the WCAG 2.2 AA minimum of 24x24 CSS
+  px, with the spacing exception. layout-guards defaults to 44, runs only on
+  touch or narrow viewports by default, and lets you set the size; use axe for
+  the AA rule as part of an accessibility run, and this for a stricter mobile
+  bar.
+- **Visual diff tools** (Playwright `toHaveScreenshot`, Percy, Chromatic and
+  similar). They catch any visible change, including the aesthetic ones these
+  checks cannot judge, but need baselines per viewport and a person to review
+  each diff, and they show what changed rather than which element and which CSS
+  rule caused it. The two work well together.
+- **@nxgt/playwright.** A larger Playwright toolkit (shared config, page
+  objects, fixtures, network mocking, axe, and more) that includes
+  `expectNoHorizontalScroll`, `expectNoTextOverflow` (labels running past
+  their box, ellipsis text with nothing to read it in full) and
+  `expectTapTargets` (44x44 by default, with a probe for invisible hit areas).
+  If you already use it, it covers the text overflow and tap target cases.
+  layout-guards is a single-purpose package with no other dependencies, runs in
+  Cypress as well as Playwright, and adds checks for non-text content cut by
+  `overflow: hidden`, content past the left edge, stuck scroll locks and fixed
+  bars covering controls.
+
+## Development
+
+```sh
+npm install
+npx playwright install chromium webkit
+npm test               # Playwright: fixtures in Chromium, and in WebKit when installed
+npm run test:cypress   # Cypress smoke test against the same fixtures
+npm run site           # serve the fixture pages on http://127.0.0.1:4317
+```
+
+The fixtures in `test/site/pages` come in pairs: each `*-broken.html` must fail
+with the expected check and offender, and its `*-fixed.html` twin must pass all
+five checks, at 320 and 375px wide. They are not part of the published package.
+
+## License
+
+MIT
