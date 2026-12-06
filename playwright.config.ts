@@ -1,11 +1,10 @@
-// @ts-check
-const fs = require('node:fs');
-const { defineConfig, devices } = require('@playwright/test');
+import fs = require('node:fs');
+import { defineConfig, devices, type Project } from '@playwright/test';
 
 const PORT = Number(process.env.FIXTURES_PORT || 4317);
 
 // WebKit runs when it is installed (CI installs it); locally it is optional.
-function hasWebkit() {
+function hasWebkit(): boolean {
   try {
     return fs.existsSync(require('playwright-core').webkit.executablePath());
   } catch {
@@ -13,19 +12,19 @@ function hasWebkit() {
   }
 }
 
-const projects = [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }];
+const projects: Project[] = [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }];
 if (process.env.LAYOUT_GUARDS_WEBKIT !== '0' && hasWebkit()) {
   // Only the browser specs: the Node-only ones gain nothing from a second engine.
   projects.push({
     name: 'webkit',
-    testIgnore: ['**/report.spec.js', '**/package.spec.js', '**/cypress-register.spec.js', '**/types.spec.js'],
+    testIgnore: ['**/report.spec.*', '**/package.spec.*', '**/cypress-register.spec.*', '**/types.spec.*'],
     use: { ...devices['Desktop Safari'] },
   });
 }
 
-module.exports = defineConfig({
+export default defineConfig({
   testDir: 'test',
-  testMatch: '**/*.spec.js',
+  testMatch: '**/*.spec.{js,ts}',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? [['list'], ['github']] : 'list',
