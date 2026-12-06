@@ -82,6 +82,13 @@ test('a link inline in a sentence is exempt, and the same link alone is not', as
   expect(await tapLabels(page)).toEqual(['a "T"', 'a "P"']);
 });
 
+test('targets past the end of a scroll rail inside a clipping wrapper are still measured', async ({ page }) => {
+  const links = Array.from({ length: 30 }, (_, i) => `<a href="#${i}" style="flex:0 0 20px;height:20px">${i}</a>`).join('');
+  await page.setContent(`${HEAD}<div style="overflow:hidden"><div class="rail" style="display:flex;overflow-x:auto">${links}</div></div>`);
+  // 30 links of 20px: those past 375px are reachable by scrolling the rail.
+  expect((await checkLayout(page, { checks: ['tapTargets'] })).results.tapTargets).toHaveLength(30);
+});
+
 test('4,000 links are checked in well under a second', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'timing bound is for Chromium');
   await page.setContent(`${HEAD}<ul>${Array.from({ length: 4000 }, (_, i) => `<li><a href="#${i}">L${i}</a></li>`).join('')}</ul>`);
