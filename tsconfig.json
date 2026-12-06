@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    // ES2020+ so tsc injects no downlevel helpers into runLayoutGuards, which must stay self-contained.
+    "target": "ES2022",
+    "module": "node16",
+    "moduleResolution": "node16",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": [],
+    "strict": true,
+    "rootDir": "src",
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "noEmit": true
+  },
+  "include": ["src"]
+}

@@ -64,9 +64,14 @@
     "node": ">=20"
   },
   "scripts": {
+    "prebuild": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "tsc -p tsconfig.build.json",
+    "pretest": "npm run build",
     "test": "playwright test",
+    "pretest:cypress": "npm run build",
     "test:cypress": "node test/cypress/run.js",
-    "site": "node test/site/server.js"
+    "site": "node test/site/server.js",
+    "prepublishOnly": "npm test"
   },
   "peerDependencies": {
     "@playwright/test": ">=1.40.0",
@@ -82,6 +87,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.65.0",
-    "cypress": "^16.4.0"
+    "cypress": "^16.4.0",
+    "typescript": "^6.0.3"
   }
 }
