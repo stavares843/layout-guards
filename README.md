@@ -268,8 +268,9 @@ element that does not contain the control is on top, it is reported with the
 overlap in pixels. For the last control on a page, "as far as the page allows"
 is the page scrolled to its end. A fixed overlay with `pointer-events: none`
 lets taps through and is not reported. While a dialog is open only the controls
-inside it are probed. The check scrolls the page and restores the window's
-scroll position afterwards.
+inside it are probed. The check scrolls the page, and any container on
+the way, overflow: hidden ones included, and puts every scroll position back
+afterwards.
 
 **tapTargets.** Controls smaller than `minTapSize` on a touch or narrow
 viewport. Exempt: a link that sits inline in a sentence, a small target with no
@@ -295,8 +296,6 @@ controls. A checkbox or radio is measured together with its label.
 - An absolutely or fixed positioned box that ends up entirely outside its
   clip, such as a dropdown opened wholly below a short `overflow: hidden`
   card, is taken as parked and not reported. Partly cut, it is reported.
-- `fixedOverlap` scrolls inner scroll containers to bring controls into view
-  and does not restore their positions (it restores the window's).
 
 ### Known false positives
 
