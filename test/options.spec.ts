@@ -231,7 +231,10 @@ test.describe('behaviour on inline pages', () => {
 
 test.describe('tap targets out of sight', () => {
   test('targets in a collapsed menu or parked off screen are not measured', async ({ page }) => {
+    // Fixed widths keep the links' centres under 44px apart in any font; with plain text links a wide
+    // default font (WebKit on Linux) spaces "Three" far enough from "Two" to pass the spacing exemption.
     await page.setContent(`<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1">
+      <style>.menu a{display:inline-block;width:28px}</style>
       <body style="margin:0">
       <div class="menu" style="height:0;overflow:hidden"><a href="#a">One</a> <a href="#b">Two</a> <a href="#c">Three</a></div>
       <div style="position:absolute;left:-9999px"><a href="#d">Four</a> <a href="#e">Five</a></div>
