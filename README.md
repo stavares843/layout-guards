@@ -357,15 +357,21 @@ controls. A checkbox or radio is measured together with its label.
 ```sh
 npm install
 npx playwright install chromium webkit
-npm test               # Playwright: fixtures in Chromium, and in WebKit when installed
-npm run test:cypress   # Cypress smoke test against the same fixtures
+npm run build          # compile src/ to dist/
+npm test               # build, then Playwright: fixtures in Chromium, and in WebKit when installed
+npm run test:cypress   # build, then the Cypress smoke test against the same fixtures
 npm run site           # serve the fixture pages on http://127.0.0.1:4317
 ```
 
+The source is TypeScript in `src/`. `tsc` compiles it to `dist/`, with the
+`.d.ts` and `.d.mts` declarations, and the tests run against `dist/`.
+`runLayoutGuards` is serialised into the page, so `src/core.ts` must not
+reference anything outside that function, and the build targets ES2022 so no
+helpers are injected.
+
 `test/types.spec.js` type-checks an ESM and a CommonJS consumer of every entry
-point under `module` `node16` and `nodenext`. It needs TypeScript: it uses the
-`typescript` package when it resolves, or the `tsc` that `LAYOUT_GUARDS_TSC`
-points to, and is skipped otherwise.
+point under `module` `node16` and `nodenext`, using the `typescript` dev
+dependency (or the `tsc` that `LAYOUT_GUARDS_TSC` points to).
 
 The fixtures in `test/site/pages` come in pairs: each `*-broken.html` must fail
 with the expected check and offender, and its `*-fixed.html` twin must pass all
