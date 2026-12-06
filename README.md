@@ -179,7 +179,7 @@ Each offender in `results` looks like this:
 
 | Option | Default | |
 | --- | --- | --- |
-| `checks` | all five | Which checks to run: `unreachableOverflow`, `clippedContent`, `scrollLock`, `fixedOverlap`, `tapTargets`. |
+| `checks` | all five | Which checks to run: `unreachableOverflow`, `clippedContent`, `scrollLock`, `fixedOverlap`, `tapTargets`. An unknown name or an empty list throws. |
 | `exclude` | none | A selector or a list. Matching elements and their descendants are skipped; an excluded fixed element no longer counts as covering anything. |
 | `minTapSize` | `44` | Minimum tap target size in CSS px: a number, or `{ width, height }`. |
 | `allowEllipsisWithTitle` | `true` | Accept ellipsis or line-clamp text when a `title` or `aria-label` on the element (or an ancestor) carries the full text. |

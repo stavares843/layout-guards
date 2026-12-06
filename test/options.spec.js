@@ -30,6 +30,11 @@ test.describe('options', () => {
     await expect(checkLayout(page, { checks: ['textOverlap'] })).rejects.toThrow(/unknown check "textOverlap"/);
   });
 
+  test('an empty checks list throws instead of passing everything', async ({ page }) => {
+    await page.goto('/wide-table-broken');
+    await expect(checkLayout(page, { checks: [] })).rejects.toThrow(/checks is empty/);
+  });
+
   test('minTapSize raises and lowers the bar', async ({ page }) => {
     await page.goto('/tiny-icons-fixed');
     const res = await checkLayout(page, { minTapSize: 50 });
