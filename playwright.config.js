@@ -18,7 +18,7 @@ if (process.env.LAYOUT_GUARDS_WEBKIT !== '0' && hasWebkit()) {
   // Only the browser specs: the Node-only ones gain nothing from a second engine.
   projects.push({
     name: 'webkit',
-    testMatch: ['**/fixtures.spec.js', '**/options.spec.js', '**/matrix.spec.js'],
+    testIgnore: ['**/report.spec.js', '**/package.spec.js', '**/cypress-register.spec.js', '**/types.spec.js'],
     use: { ...devices['Desktop Safari'] },
   });
 }
