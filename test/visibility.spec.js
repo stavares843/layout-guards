@@ -30,6 +30,22 @@ test('collapsed content is not measured: content-visibility, until-found, closed
   expect(res.results.tapTargets).toHaveLength(6);
 });
 
+test('without checkVisibility the manual rules still hide collapsed and invisible content', async ({ page }) => {
+  await page.setContent(`${HEAD}<main style="padding:16px">
+    <div style="content-visibility:hidden">${content('cv')}</div>
+    <div hidden="until-found">${content('uf')}</div>
+    <details><summary style="display:block;min-height:44px">More</summary>${content('det')}</details>
+    <div style="visibility:hidden">${content('vis')}</div>
+    <div style="opacity:0">${content('op')}</div>
+  </main>`);
+  await page.evaluate(() => {
+    // @ts-ignore: an engine without the API
+    delete Element.prototype.checkVisibility;
+  });
+  expect(await page.evaluate(() => typeof document.body.checkVisibility)).toBe('undefined');
+  await expectLayoutGuards(page);
+});
+
 test('the summary of a closed details is still measured', async ({ page }) => {
   await page.setContent(`${HEAD}<main style="padding:16px">
     <details><summary class="s" style="margin-left:-40px">Shipping</summary><p>Body</p></details></main>`);

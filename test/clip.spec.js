@@ -95,3 +95,11 @@ test('clip-path: inset() on an element cuts its own text', async ({ page }) => {
   const res = await checkLayout(page, CC);
   expect(res.results.clippedContent[0]).toMatchObject({ label: 'p.t "Line one Line two"', side: 'bottom' });
 });
+
+test('clip-path cuts an absolute descendant that its box does not contain', async ({ page }) => {
+  await page.setContent(`${HEAD}<div style="position:relative;padding:16px">
+    <div class="clip" style="clip-path:inset(0 50% 0 0);width:300px;height:60px">
+      <div class="abs" style="position:absolute;top:16px;left:16px;width:280px;height:40px;background:#eee">Total</div></div></div>`);
+  const res = await checkLayout(page, CC);
+  expect(res.results.clippedContent[0]).toMatchObject({ label: 'div.abs', side: 'right', culprit: { label: 'div.clip' } });
+});

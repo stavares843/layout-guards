@@ -11,7 +11,8 @@ test('a checkbox or radio is measured with its wrapping label', async ({ page })
   await page.setContent(`${HEAD}<form style="padding:16px">
     <label style="display:flex;align-items:center;min-height:44px"><input type="checkbox" value="email" style="margin:0;width:16px;height:16px"> Email me</label>
     <label style="display:flex;align-items:center;min-height:44px"><input type="radio" value="weekly" style="margin:0;width:16px;height:16px"> Weekly</label></form>`);
-  await expectLayoutGuards(page, TT);
+  // Without the spacing exception, so only the size decides.
+  await expectLayoutGuards(page, { checks: ['tapTargets'], tapSpacing: false });
   await page.evaluate(() => document.querySelectorAll('label').forEach((l) => (l.style.minHeight = '0')));
   expect(await tapLabels(page)).toEqual(['input "email"', 'input "weekly"']);
 });
@@ -20,7 +21,7 @@ test('a checkbox is measured with its label[for]', async ({ page }) => {
   const row = (id) => `<div style="display:flex;align-items:center"><input id="${id}" value="${id}" type="checkbox" style="margin:0;width:16px;height:16px">
     <label for="${id}" style="display:block;min-height:44px;width:200px">Option ${id}</label></div>`;
   await page.setContent(`${HEAD}<form style="padding:16px">${row('a')}${row('b')}</form>`);
-  await expectLayoutGuards(page, TT);
+  await expectLayoutGuards(page, { checks: ['tapTargets'], tapSpacing: false });
   await page.evaluate(() => document.querySelectorAll('label').forEach((l) => (l.style.minHeight = '0')));
   expect(await tapLabels(page)).toEqual(['input "a"', 'input "b"']);
 });
@@ -75,11 +76,11 @@ test('neighbours on either side of a bucket edge still crowd each other', async 
   expect((await tapLabels(page)).sort()).toEqual(['a "a"', 'a "b"', 'a "c"', 'a "d"']);
 });
 
-test('a link inline in a sentence is exempt, and the same link alone is not', async ({ page }) => {
-  await page.setContent(`${HEAD}<p style="padding:16px">Read the <a href="#t">terms</a> and the <a href="#p">policy</a> first.</p>`);
+test('links inline in a sentence are exempt, and the same links alone are not', async ({ page }) => {
+  await page.setContent(`${HEAD}<p style="padding:16px">See <a href="#a">A</a>, <a href="#b">B</a> or <a href="#c">C</a> for details.</p>`);
   await expectLayoutGuards(page, TT);
-  await page.setContent(`${HEAD}<p style="padding:16px"><a href="#t">T</a> <a href="#p">P</a></p>`);
-  expect(await tapLabels(page)).toEqual(['a "T"', 'a "P"']);
+  await page.setContent(`${HEAD}<p style="padding:16px"><a href="#a">A</a> / <a href="#b">B</a> / <a href="#c">C</a></p>`);
+  expect(await tapLabels(page)).toEqual(['a "A"', 'a "B"', 'a "C"']);
 });
 
 test('targets past the end of a scroll rail inside a clipping wrapper are still measured', async ({ page }) => {
@@ -87,6 +88,24 @@ test('targets past the end of a scroll rail inside a clipping wrapper are still 
   await page.setContent(`${HEAD}<div style="overflow:hidden"><div class="rail" style="display:flex;overflow-x:auto">${links}</div></div>`);
   // 30 links of 20px: those past 375px are reachable by scrolling the rail.
   expect((await checkLayout(page, { checks: ['tapTargets'] })).results.tapTargets).toHaveLength(30);
+});
+
+test.describe('touch detection on a wide viewport', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+  const toolbar = `<div style="display:flex;padding:16px"><button style="width:24px;height:24px;padding:0">B</button><button style="width:24px;height:24px;padding:0">I</button></div>`;
+
+  test('a mouse-only wide viewport skips tapTargets', async ({ page }) => {
+    await page.setContent(`${HEAD}${toolbar}`);
+    await expectLayoutGuards(page);
+  });
+
+  test('a touch screen (maxTouchPoints) turns tapTargets on', async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => 5 }));
+    await page.goto('/index');
+    await page.setContent(`${HEAD}${toolbar}`);
+    expect(await page.evaluate(() => [navigator.maxTouchPoints, matchMedia('(pointer: coarse)').matches])).toEqual([5, false]);
+    expect(await tapLabels(page)).toEqual(['button "B"', 'button "I"']);
+  });
 });
 
 test('4,000 links are checked in well under a second', async ({ page, browserName }) => {
