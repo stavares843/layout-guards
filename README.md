@@ -192,8 +192,9 @@ Each offender in `results` looks like this:
 ## What each check reports, and what it skips
 
 Every check ignores elements that are hidden on purpose: `display: none`,
-`visibility: hidden`, `opacity: 0`, `aria-hidden="true"`, `inert`, and the
-visually-hidden patterns (`clip: rect(...)` on a positioned element,
+`visibility: hidden`, `opacity: 0`, `aria-hidden="true"`, `inert`, collapsed
+content (inside a `content-visibility: hidden` box, `hidden="until-found"`, or
+a closed `<details>` other than its summary), and the visually-hidden patterns (`clip: rect(...)` on a positioned element,
 `clip-path: inset(50%)`, a 1x1px box with overflow hidden). A box parked
 entirely outside the viewport or entirely outside its clipping ancestor (a skip
 link at `left: -9999px`, an off-canvas drawer, a collapsed accordion, the next
