@@ -1,0 +1,87 @@
+{
+  "name": "layout-guards",
+  "version": "0.1.0",
+  "description": "In-page layout checks for Playwright and Cypress that catch broken mobile layouts a scrollWidth check misses: unreachable overflow, clipped content, scroll lock, fixed bars covering controls, tiny tap targets",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./lib/index.d.mts",
+        "default": "./lib/index.mjs"
+      },
+      "require": {
+        "types": "./lib/index.d.ts",
+        "default": "./lib/index.js"
+      }
+    },
+    "./playwright": {
+      "import": {
+        "types": "./lib/playwright.d.mts",
+        "default": "./lib/playwright.mjs"
+      },
+      "require": {
+        "types": "./lib/playwright.d.ts",
+        "default": "./lib/playwright.js"
+      }
+    },
+    "./cypress": {
+      "import": {
+        "types": "./lib/cypress.d.mts",
+        "default": "./lib/cypress.mjs"
+      },
+      "require": {
+        "types": "./lib/cypress.d.ts",
+        "default": "./lib/cypress.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "playwright",
+    "cypress",
+    "testing",
+    "e2e",
+    "layout",
+    "responsive",
+    "mobile",
+    "overflow",
+    "tap-targets",
+    "scroll-lock"
+  ],
+  "license": "MIT",
+  "author": "Sara Tavares",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/stavares843/layout-guards.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "playwright test",
+    "test:cypress": "node test/cypress/run.js",
+    "site": "node test/site/server.js"
+  },
+  "peerDependencies": {
+    "@playwright/test": ">=1.40.0",
+    "cypress": ">=12.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@playwright/test": {
+      "optional": true
+    },
+    "cypress": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.0",
+    "cypress": "^16.4.0"
+  }
+}
