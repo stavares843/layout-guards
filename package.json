@@ -89,5 +89,9 @@
     "@playwright/test": "^1.65.0",
     "cypress": "^16.4.0",
     "typescript": "^6.0.3"
+  },
+  "homepage": "https://github.com/stavares843/layout-guards#readme",
+  "bugs": {
+    "url": "https://github.com/stavares843/layout-guards/issues"
   }
 }
