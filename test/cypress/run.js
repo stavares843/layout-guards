@@ -13,7 +13,7 @@ const port = Number(process.env.FIXTURES_PORT || 4318);
   try {
     const res = await cypress.run({
       project: path.join(__dirname, '..', '..'),
-      configFile: path.join(__dirname, 'cypress.config.js'),
+      configFile: path.join(__dirname, 'cypress.config.ts'),
       browser: 'electron',
       quiet: false,
     });

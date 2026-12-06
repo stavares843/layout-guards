@@ -1,6 +1,7 @@
-/* global cy, describe, it, expect */
 // Smoke test of cy.checkLayout against the same fixtures the Playwright suite uses.
-const CASES = [
+import type { CheckName } from 'layout-guards';
+
+const CASES: [string, CheckName, string][] = [
   ['wide-table', 'clippedContent', 'table.billing-history'],
   ['negative-margin', 'unreachableOverflow', 'div.hero'],
   ['scroll-lock', 'scrollLock', 'document'],
@@ -18,7 +19,7 @@ for (const width of [320, 375]) {
         cy.checkLayout({ failOnOffenders: false }).then((res) => {
           expect(res.ok).to.equal(false);
           expect(res.width).to.equal(width);
-          expect(res.results[check].map((o) => o.label)).to.include(label);
+          expect(res.results[check]!.map((o) => o.label)).to.include(label);
           expect(res.report).to.contain(`/${name}-broken @ ${width}px`);
         });
       });
@@ -30,7 +31,7 @@ for (const width of [320, 375]) {
     }
 
     it('fails the test with the report when there are offenders', (done) => {
-      cy.on('fail', (err) => {
+      cy.on('fail', (err: Error) => {
         expect(err.message).to.contain('layout-guards found 1 layout offender');
         expect(err.message).to.contain('✗ clippedContent  table.billing-history');
         done();
