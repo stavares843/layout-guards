@@ -1,10 +1,9 @@
-// @ts-check
-const { test, expect } = require('@playwright/test');
-const { checkLayout, expectLayoutGuards } = require('../dist/playwright');
-const { HEAD, TALL } = require('./helpers');
+import { test, expect } from '@playwright/test';
+import { checkLayout, expectLayoutGuards } from '../dist/playwright';
+import { HEAD, TALL } from './helpers';
 
 test.use({ viewport: { width: 375, height: 667 } });
-const SL = { checks: /** @type {const} */ (['scrollLock']) };
+const SL = { checks: ['scrollLock'] as const };
 const lockOf = async (page) => (await checkLayout(page, SL)).results.scrollLock;
 
 test.describe('which box scrolls', () => {
@@ -62,7 +61,7 @@ test.describe('only a modal dialog excuses a lock', () => {
   test('a visible aria-modal dialog does; a hidden one does not', async ({ page }) => {
     await page.setContent(`${locked}<div class="d" role="dialog" aria-modal="true" style="position:fixed;top:40px;left:20px;right:20px;height:200px;background:#fff">Subscribe?</div>`);
     expect(await lockOf(page)).toHaveLength(0);
-    await page.evaluate(() => (/** @type {HTMLElement} */ (document.querySelector('.d')).style.display = 'none'));
+    await page.evaluate(() => ((document.querySelector('.d') as HTMLElement).style.display = 'none'));
     expect(await lockOf(page)).toHaveLength(1);
   });
 });

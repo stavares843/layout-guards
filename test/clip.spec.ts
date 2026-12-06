@@ -1,11 +1,10 @@
-// @ts-check
 // Clips other than overflow: containment, overflow-clip-margin, clip-path.
-const { test, expect } = require('@playwright/test');
-const { checkLayout, expectLayoutGuards } = require('../dist/playwright');
-const { HEAD, failing, labels } = require('./helpers');
+import { test, expect } from '@playwright/test';
+import { checkLayout, expectLayoutGuards } from '../dist/playwright';
+import { HEAD, failing, labels } from './helpers';
 
 test.use({ viewport: { width: 375, height: 667 } });
-const CC = { checks: /** @type {const} */ (['clippedContent']) };
+const CC = { checks: ['clippedContent'] as const };
 
 test('contain:paint clips like overflow, and the reason says so', async ({ page }) => {
   await page.setContent(`${HEAD}<div class="card" style="contain:paint;width:200px;border:1px solid">
@@ -64,7 +63,7 @@ test('overflow:clip honours overflow-clip-margin', async ({ page }) => {
   const res = await checkLayout(page, CC);
   // Without support the engine clips at the padding box, and that is a real cut.
   expect(labels(res.results.clippedContent)).toEqual(supported ? [] : ['div.b']);
-  await page.evaluate(() => (/** @type {HTMLElement} */ (document.querySelector('.b')).style.width = '230px'));
+  await page.evaluate(() => ((document.querySelector('.b') as HTMLElement).style.width = '230px'));
   const res2 = await checkLayout(page, CC);
   expect(res2.results.clippedContent[0]).toMatchObject({ label: 'div.b', px: supported ? 10 : 30, culprit: { reason: 'overflow:clip' } });
 });

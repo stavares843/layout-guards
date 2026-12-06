@@ -1,7 +1,6 @@
-// @ts-check
 // Unit test of the Cypress command registration with a stand-in Cypress
 // object. test/cypress/ runs the real command against the fixtures.
-const { test, expect } = require('@playwright/test');
+import { test, expect } from '@playwright/test';
 
 function fakeCypress() {
   const commands = {};

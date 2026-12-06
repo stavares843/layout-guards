@@ -1,5 +1,3 @@
-'use strict';
-
 // Every broken fixture, the checks it must fail, and an offender each must
 // report. Every `fixed` twin must pass all five checks.
 const CASES = [
@@ -85,4 +83,4 @@ const VIEWPORTS = [
   { width: 375, height: 667 },
 ];
 
-module.exports = { CASES, PASSING, VIEWPORTS };
+export { CASES, PASSING, VIEWPORTS };

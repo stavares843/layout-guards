@@ -1,12 +1,11 @@
-// @ts-check
 // unreachableOverflow on both axes, against the viewport and against scroll
 // containers that scroll from either side.
-const { test, expect } = require('@playwright/test');
-const { checkLayout, expectLayoutGuards } = require('../dist/playwright');
-const { HEAD, TALL, failing, labels } = require('./helpers');
+import { test, expect } from '@playwright/test';
+import { checkLayout, expectLayoutGuards } from '../dist/playwright';
+import { HEAD, TALL, failing, labels } from './helpers';
 
 test.use({ viewport: { width: 375, height: 667 } });
-const UO = { checks: /** @type {const} */ (['unreachableOverflow']) };
+const UO = { checks: ['unreachableOverflow'] as const };
 
 test.describe('top and bottom', () => {
   test('a flex-centred fixed modal taller than the screen cannot reach its top', async ({ page }) => {
@@ -76,7 +75,7 @@ test.describe('scroll containers that scroll from the far side', () => {
     const items = Array.from({ length: 8 }, (_, i) => item('m' + i, '')).join('');
     await page.setContent(`${HEAD}<div class="log" style="display:flex;flex-direction:column-reverse;overflow-y:auto;height:300px">${items}</div>`);
     await expectLayoutGuards(page);
-    await page.evaluate(() => (/** @type {HTMLElement} */ (document.querySelector('.m0')).style.marginBottom = '-30px'));
+    await page.evaluate(() => ((document.querySelector('.m0') as HTMLElement).style.marginBottom = '-30px'));
     const res = await checkLayout(page, UO);
     expect(labels(res.results.unreachableOverflow)).toEqual(['div.m0']);
     expect(res.results.unreachableOverflow[0]).toMatchObject({ side: 'bottom', px: 30 });
@@ -87,7 +86,7 @@ test.describe('scroll containers that scroll from the far side', () => {
     const items = Array.from({ length: 6 }, (_, i) => item('s' + i, '')).join('');
     await page.setContent(`${HEAD}<div class="rail" style="display:flex;flex-direction:row-reverse;overflow-x:auto">${items}</div>`);
     await expectLayoutGuards(page, UO);
-    await page.evaluate(() => (/** @type {HTMLElement} */ (document.querySelector('.s0')).style.marginRight = '-30px'));
+    await page.evaluate(() => ((document.querySelector('.s0') as HTMLElement).style.marginRight = '-30px'));
     const res = await checkLayout(page, UO);
     expect(labels(res.results.unreachableOverflow)).toEqual(['div.s0']);
     expect(res.results.unreachableOverflow[0]).toMatchObject({ side: 'right', px: 30 });
@@ -97,7 +96,7 @@ test.describe('scroll containers that scroll from the far side', () => {
     const items = Array.from({ length: 6 }, (_, i) => item('s' + i, '')).join('');
     await page.setContent(`${HEAD}<div class="rail" dir="rtl" style="display:flex;overflow-x:auto">${items}</div>`);
     await expectLayoutGuards(page, UO);
-    await page.evaluate(() => (/** @type {HTMLElement} */ (document.querySelector('.s0')).style.marginRight = '-30px'));
+    await page.evaluate(() => ((document.querySelector('.s0') as HTMLElement).style.marginRight = '-30px'));
     const res = await checkLayout(page, UO);
     expect(labels(res.results.unreachableOverflow)).toEqual(['div.s0']);
     expect(res.results.unreachableOverflow[0].side).toBe('right');
@@ -107,7 +106,7 @@ test.describe('scroll containers that scroll from the far side', () => {
     const items = Array.from({ length: 6 }, (_, i) => item('s' + i, '')).join('');
     await page.setContent(`${HEAD}<div class="rail" style="display:flex;overflow-x:auto">${items}</div>`);
     await expectLayoutGuards(page, UO);
-    await page.evaluate(() => (/** @type {HTMLElement} */ (document.querySelector('.s0')).style.marginLeft = '-30px'));
+    await page.evaluate(() => ((document.querySelector('.s0') as HTMLElement).style.marginLeft = '-30px'));
     const res = await checkLayout(page, UO);
     expect(labels(res.results.unreachableOverflow)).toEqual(['div.s0']);
     expect(res.results.unreachableOverflow[0]).toMatchObject({ side: 'left', px: 30 });

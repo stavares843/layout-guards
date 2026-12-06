@@ -1,7 +1,6 @@
-// @ts-check
 // The published entry points resolve through the exports map, from CommonJS
 // and from ESM, by package name.
-const { test, expect } = require('@playwright/test');
+import { test, expect } from '@playwright/test';
 
 test('CommonJS subpaths', () => {
   const root = require('layout-guards');

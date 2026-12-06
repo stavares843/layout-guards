@@ -1,16 +1,15 @@
-// @ts-check
 // Boxes entirely outside their clip, or outside the viewport on a side the
 // page cannot scroll to. They are reported unless something says they were
 // parked there on purpose; each signal is shown passing, and the same box
 // without it reported.
-const { test, expect } = require('@playwright/test');
-const { checkLayout, expectLayoutGuards } = require('../dist/playwright');
-const { HEAD, failing, labels } = require('./helpers');
+import { test, expect } from '@playwright/test';
+import { checkLayout, expectLayoutGuards } from '../dist/playwright';
+import { HEAD, failing, labels } from './helpers';
 
 test.use({ viewport: { width: 375, height: 667 } });
 
 const setStyle = (page, sel, css) =>
-  page.evaluate(([s, c]) => /** @type {HTMLElement} */ (document.querySelector(s)).style.cssText += c, [sel, css]);
+  page.evaluate(([s, c]) => (document.querySelector(s) as HTMLElement).style.cssText += c, [sel, css]);
 
 test('a button wrapped entirely below a fixed-height card is reported', async ({ page }) => {
   await page.setContent(`${HEAD}<div class="card" style="overflow:hidden;height:60px;border:1px solid #ccc;padding:8px">

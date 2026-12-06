@@ -1,7 +1,6 @@
-// @ts-check
-const { test, expect } = require('@playwright/test');
-const { checkLayout, expectLayoutGuards } = require('../dist/playwright');
-const { CASES, PASSING, VIEWPORTS } = require('./cases');
+import { test, expect } from '@playwright/test';
+import { checkLayout, expectLayoutGuards } from '../dist/playwright';
+import { CASES, PASSING, VIEWPORTS } from './cases';
 
 function matches(actual, expected) {
   return expected instanceof RegExp ? expected.test(actual) : actual === expected;

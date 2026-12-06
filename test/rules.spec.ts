@@ -1,8 +1,7 @@
-// @ts-check
 // Small rules that a fixture exercising several at once cannot pin down.
-const { test, expect } = require('@playwright/test');
-const { checkLayout, expectLayoutGuards } = require('../dist/playwright');
-const { HEAD, failing, labels } = require('./helpers');
+import { test, expect } from '@playwright/test';
+import { checkLayout, expectLayoutGuards } from '../dist/playwright';
+import { HEAD, failing, labels } from './helpers';
 
 test.use({ viewport: { width: 375, height: 667 } });
 
@@ -68,8 +67,8 @@ test('text-indent on the element between the text and the clip parks it', async 
   await page.setContent(`${HEAD}<div style="overflow:hidden;width:120px;height:44px;background:#123">
     <a class="logo" href="/" style="display:block;height:44px;white-space:nowrap;text-indent:100%">Brand</a></div>`);
   await expectLayoutGuards(page);
-  await page.evaluate(() => (/** @type {HTMLElement} */ (document.querySelector('.logo')).style.textIndent = '0'));
-  await page.evaluate(() => (/** @type {HTMLElement} */ (document.querySelector('.logo')).style.paddingLeft = '130px'));
+  await page.evaluate(() => ((document.querySelector('.logo') as HTMLElement).style.textIndent = '0'));
+  await page.evaluate(() => ((document.querySelector('.logo') as HTMLElement).style.paddingLeft = '130px'));
   expect(failing(await checkLayout(page))).toEqual(['clippedContent']);
 });
 
@@ -87,7 +86,7 @@ test('overflow on an inline element clips nothing', async ({ page }) => {
   // overflow does not apply, so nothing is cut.
   await page.setContent(`${HEAD}<p style="margin:16px 0 0 60px"><span class="s" style="overflow:hidden">A<b style="display:inline-block;margin-left:-40px;width:60px;background:#ccc">b</b></span></p>`);
   await expectLayoutGuards(page, { checks: ['clippedContent'] });
-  await page.evaluate(() => (/** @type {HTMLElement} */ (document.querySelector('.s')).style.display = 'inline-block'));
+  await page.evaluate(() => ((document.querySelector('.s') as HTMLElement).style.display = 'inline-block'));
   expect(failing(await checkLayout(page, { checks: ['clippedContent'] }))).toEqual(['clippedContent']);
 });
 

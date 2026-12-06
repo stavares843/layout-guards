@@ -1,7 +1,6 @@
-// @ts-check
-const { test, expect } = require('@playwright/test');
-const { checkLayout } = require('../dist/playwright');
-const { HEAD } = require('./helpers');
+import { test, expect } from '@playwright/test';
+import { checkLayout } from '../dist/playwright';
+import { HEAD } from './helpers';
 
 test.use({ viewport: { width: 375, height: 667 } });
 

@@ -1,10 +1,9 @@
-// @ts-check
-const { test, expect } = require('@playwright/test');
-const { checkLayout, expectLayoutGuards, runLayoutGuards } = require('../dist/playwright');
-const { HEAD, labels } = require('./helpers');
+import { test, expect } from '@playwright/test';
+import { checkLayout, expectLayoutGuards, runLayoutGuards } from '../dist/playwright';
+import { HEAD, labels } from './helpers';
 
 test.use({ viewport: { width: 375, height: 667 } });
-const TT = { checks: /** @type {const} */ (['tapTargets']) };
+const TT = { checks: ['tapTargets'] as const };
 const tapLabels = async (page, o) => labels((await checkLayout(page, Object.assign({}, TT, o))).results.tapTargets);
 
 test('a checkbox or radio is measured with its wrapping label', async ({ page }) => {
@@ -115,7 +114,7 @@ test('4,000 links are checked in well under a second', async ({ page, browserNam
   // Timed in the page: returning 4,000 offenders to Node costs more than the check.
   const [ms, n] = await page.evaluate(() => {
     const t = performance.now();
-    const r = /** @type {any} */ (window).__lg({ checks: ['tapTargets'] });
+    const r = (window as any).__lg({ checks: ['tapTargets'] });
     return [performance.now() - t, r.tapTargets.length];
   });
   expect(n).toBe(4000);
@@ -129,7 +128,7 @@ test('a deep tree is checked in well under a second', async ({ page, browserName
   await page.evaluate(`window.__lg = ${runLayoutGuards.toString()}`);
   const ms = await page.evaluate(() => {
     const t = performance.now();
-    /** @type {any} */ (window).__lg({ checks: ['unreachableOverflow', 'clippedContent'] });
+    (window as any).__lg({ checks: ['unreachableOverflow', 'clippedContent'] });
     return performance.now() - t;
   });
   expect(ms).toBeLessThan(500);

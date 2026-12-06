@@ -24,7 +24,7 @@ if (process.env.LAYOUT_GUARDS_WEBKIT !== '0' && hasWebkit()) {
 
 export default defineConfig({
   testDir: 'test',
-  testMatch: '**/*.spec.{js,ts}',
+  testMatch: '**/*.spec.ts',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? [['list'], ['github']] : 'list',

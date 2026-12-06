@@ -1,6 +1,5 @@
-// @ts-check
-const { test, expect } = require('@playwright/test');
-const { formatReport, countOffenders, offendersOf, CHECKS } = require('../dist');
+import { test, expect } from '@playwright/test';
+import { formatReport, countOffenders, offendersOf, CHECKS } from '../dist';
 
 const results = {
   clippedContent: [

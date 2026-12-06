@@ -1,9 +1,8 @@
-// @ts-check
 // What counts as hidden on purpose. Each case is reported once the hiding is
 // taken away, so a test fails if the rule that excuses it stops working.
-const { test, expect } = require('@playwright/test');
-const { checkLayout, expectLayoutGuards } = require('../dist/playwright');
-const { HEAD, failing, labels } = require('./helpers');
+import { test, expect } from '@playwright/test';
+import { checkLayout, expectLayoutGuards } from '../dist/playwright';
+import { HEAD, failing, labels } from './helpers';
 
 test.use({ viewport: { width: 375, height: 667 } });
 
@@ -23,7 +22,7 @@ test('collapsed content is not measured: content-visibility, until-found, closed
   await page.evaluate(() => {
     document.getElementById('cv').style.contentVisibility = 'visible';
     document.getElementById('uf').removeAttribute('hidden');
-    /** @type {HTMLDetailsElement} */ (document.getElementById('det')).open = true;
+    (document.getElementById('det') as HTMLDetailsElement).open = true;
   });
   const res = await checkLayout(page);
   expect(labels(res.results.unreachableOverflow)).toEqual(['p.cv', 'p.uf', 'p.det']);
@@ -63,7 +62,7 @@ for (const [name, attr] of [
     await page.setContent(`${HEAD}<main style="padding:16px"><div class="wrap" ${attr}>${content('x')}</div></main>`);
     await expectLayoutGuards(page);
     await page.evaluate(() => {
-      const w = /** @type {HTMLElement} */ (document.querySelector('.wrap'));
+      const w = (document.querySelector('.wrap') as HTMLElement);
       for (const a of ['aria-hidden', 'inert', 'style']) w.removeAttribute(a);
     });
     const res = await checkLayout(page);

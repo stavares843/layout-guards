@@ -369,7 +369,7 @@ The source is TypeScript in `src/`. `tsc` compiles it to `dist/`, with the
 reference anything outside that function, and the build targets ES2022 so no
 helpers are injected.
 
-`test/types.spec.js` type-checks an ESM and a CommonJS consumer of every entry
+`test/types.spec.ts` type-checks an ESM and a CommonJS consumer of every entry
 point under `module` `node16` and `nodenext`, using the `typescript` dev
 dependency (or the `tsc` that `LAYOUT_GUARDS_TSC` points to).
 
