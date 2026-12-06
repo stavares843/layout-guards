@@ -362,6 +362,11 @@ npm run test:cypress   # Cypress smoke test against the same fixtures
 npm run site           # serve the fixture pages on http://127.0.0.1:4317
 ```
 
+`test/types.spec.js` type-checks an ESM and a CommonJS consumer of every entry
+point under `module` `node16` and `nodenext`. It needs TypeScript: it uses the
+`typescript` package when it resolves, or the `tsc` that `LAYOUT_GUARDS_TSC`
+points to, and is skipped otherwise.
+
 The fixtures in `test/site/pages` come in pairs: each `*-broken.html` must fail
 with the expected check and offender, and its `*-fixed.html` twin must pass all
 five checks, at 320 and 375px wide. They are not part of the published package.

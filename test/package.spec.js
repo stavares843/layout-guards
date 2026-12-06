@@ -36,3 +36,20 @@ test('the core is self-contained, so it can be serialised into a page', () => {
   expect(typeof rebuilt).toBe('function');
   expect(runLayoutGuards.toString()).not.toMatch(/\brequire\(/);
 });
+
+test('every entry exports at runtime what its types declare', async () => {
+  const pw = require('layout-guards/playwright');
+  for (const name of ['CHECKS', 'offendersOf', 'countOffenders', 'formatReport', 'runLayoutGuards']) {
+    expect(pw[name], name).toBeDefined();
+  }
+  expect(pw.CHECKS).toEqual(require('layout-guards').CHECKS);
+  const { execFileSync } = require('node:child_process');
+  const src = `
+    import lg, { CHECKS } from 'layout-guards';
+    import pw, { offendersOf, countOffenders, CHECKS as P } from 'layout-guards/playwright';
+    import cy from 'layout-guards/cypress';
+    console.log([typeof lg.runLayoutGuards, typeof pw.checkLayout, typeof cy.registerCheckLayout, typeof offendersOf, countOffenders({}), P === CHECKS].join(','));
+  `;
+  const out = execFileSync(process.execPath, ['--input-type=module', '-e', src], { cwd: __dirname, encoding: 'utf8' });
+  expect(out.trim()).toBe('function,function,function,function,0,true');
+});
