@@ -25,9 +25,10 @@ expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.
 It answers one question: does the page scroll sideways? A layout can be broken
 on a phone and still pass it. Five common cases, one per check:
 
-1. **Content pushed off the left edge** (`unreachableOverflow`). A negative
-   margin or `transform: translateX(-30%)` moves part of a box past the left
-   edge. The document never scrolls to negative positions, so `scrollWidth` does
+1. **Content pushed off the left or top edge** (`unreachableOverflow`). A
+   negative margin or `transform: translateX(-30%)` moves part of a box past
+   the left edge, or a flex-centred column taller than the screen pushes its
+   top above the page. The document never scrolls to negative positions, so `scrollWidth` does
    not grow and the text there is gone. The same goes for content past the right
    edge once `body { overflow-x: hidden }` has been added to "fix" the
    horizontal scroll: the page no longer scrolls sideways, and the content is
@@ -202,16 +203,30 @@ slide of a carousel) is treated as hidden on purpose too. Only boxes that are
 partly visible are reported, because that is where something was meant to show
 and does not.
 
-**unreachableOverflow.** A box that sticks out past the left or right edge of
-the viewport, or past the start of its horizontal scroll container, where
-nothing can scroll to it. Content past the right edge is reachable when the
-document can scroll sideways, and content past the end of an `overflow-x: auto`
-container is reachable by scrolling the container, so a horizontal scroll
-carousel passes. `position: fixed` boxes do not scroll with the page, so they
-are judged against the viewport alone. Absolutely and fixed positioned boxes
-are matched to their real containing block, so a dropdown that escapes a
+**unreachableOverflow.** A box that sticks out past an edge of the viewport,
+or past the start of its scroll container, where nothing can scroll to it. Both
+axes are checked. On the viewport:
+
+- the left and top edges are out of reach, because a document never scrolls to
+  negative positions (in a right-to-left document, the right edge instead of
+  the left);
+- the right edge is out of reach when `overflow-x: hidden` or `clip` on `html`
+  or `body` stops the page scrolling sideways;
+- every edge is out of reach for content of a `position: fixed` box, which
+  does not scroll with the page;
+- content below the viewport of a page that cannot scroll down is reported by
+  `scrollLock`, not here.
+
+Inside a scroll container, content before the side it scrolls from is out of
+reach and content past the other end is reachable. That side is the left and
+the top, the right for `direction: rtl` or `flex-direction: row-reverse`, and
+the bottom for `flex-direction: column-reverse`. So a horizontal scroll
+carousel passes, and a flex-centred modal whose panel is taller than the screen
+fails, because its top cannot be scrolled to. Absolutely and fixed positioned
+boxes are matched to their real containing block, so a dropdown that escapes a
 clipping parent is judged where it actually is. Only the outermost offending
-box is reported, not each of its descendants.
+box is reported, not each of its descendants, and `body` itself is never
+reported (its box moves with a collapsed child margin): the child is.
 
 **clippedContent.** A box, or the text of an element, cut by an ancestor with
 `overflow: hidden` or `clip` (or `contain: paint`) with no scroll container in
@@ -257,9 +272,9 @@ controls. A checkbox or radio is measured together with its label.
   (data loaded, fonts in, animations finished), and again after opening menus
   or dialogs if those states matter.
 - Content inside iframes and shadow roots is not checked.
-- Horizontal reachability assumes horizontal writing modes. Right-to-left
-  documents and containers, and `row-reverse` scroll containers, are handled;
-  vertical writing modes are not.
+- Reachability assumes horizontal writing modes. Right-to-left documents and
+  containers, and `row-reverse` and `column-reverse` scroll containers, are
+  handled; vertical writing modes are not.
 - `fixedOverlap` scrolls inner scroll containers to bring controls into view
   and does not restore their positions (it restores the window's).
 
