@@ -246,8 +246,11 @@ box is reported, not each of its descendants, and `body` itself is never
 reported (its box moves with a collapsed child margin): the child is.
 
 **clippedContent.** A box, or the text of an element, cut by an ancestor with
-`overflow: hidden` or `clip` (or `contain: paint`) with no scroll container in
-between. Text that runs past its own box (`white-space: nowrap`, a long word)
+`overflow: hidden` or `clip`, `contain: paint` (or `strict`, `content`), or
+`clip-path: inset(...)`, with no scroll container in between. An
+`overflow: clip` axis is widened by its `overflow-clip-margin`. The culprit's
+reason names the property that clips: `overflow:hidden`, `contain:paint`,
+`clip-path:inset(...)`. Text that runs past its own box (`white-space: nowrap`, a long word)
 counts. A box cut on a side where it paints nothing (no background, border,
 text or media in the cut strip) is not reported, so negative-margin gutter rows
 inside a clipping container pass. Ellipsis and line-clamp text pass when a
@@ -286,6 +289,10 @@ controls. A checkbox or radio is measured together with its label.
 
 - It does not judge aesthetics. A layout can pass every check and still look
   wrong; that is what visual review and screenshot diffs are for.
+- Of `clip-path`, only `inset()` is modelled, without its rounded corners.
+  Other shapes (`polygon()`, `circle()` other than the visually-hidden
+  `circle(0)`, `ellipse()`, `path()`, `url()`) and masks (`mask-image`,
+  `-webkit-mask`) can hide content that is not reported.
 - It does not detect text overlapping other text, or boxes overlapping each
   other outside the fixed and sticky case.
 - It does not check colour contrast or other accessibility rules. Use
