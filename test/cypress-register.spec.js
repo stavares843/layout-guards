@@ -15,13 +15,13 @@ function fakeCypress() {
 }
 
 test('requiring the module outside Cypress registers nothing and throws nothing', () => {
-  const mod = require('../lib/cypress');
+  const mod = require('../dist/cypress');
   expect(typeof mod.registerCheckLayout).toBe('function');
   expect(typeof mod.runLayoutGuards).toBe('function');
 });
 
 test('registerCheckLayout adds checkLayout, which runs the core on cy.window()', async () => {
-  const { registerCheckLayout } = require('../lib/cypress');
+  const { registerCheckLayout } = require('../dist/cypress');
   const Cy = fakeCypress();
   registerCheckLayout(Cy);
   expect(Object.keys(Cy.commands)).toEqual(['checkLayout']);

@@ -1,6 +1,6 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
-const { checkLayout, expectLayoutGuards } = require('../lib/playwright');
+const { checkLayout, expectLayoutGuards } = require('../dist/playwright');
 const { CASES, PASSING, VIEWPORTS } = require('./cases');
 
 function matches(actual, expected) {

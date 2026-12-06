@@ -4,7 +4,7 @@
 // parked there on purpose; each signal is shown passing, and the same box
 // without it reported.
 const { test, expect } = require('@playwright/test');
-const { checkLayout, expectLayoutGuards } = require('../lib/playwright');
+const { checkLayout, expectLayoutGuards } = require('../dist/playwright');
 const { HEAD, failing, labels } = require('./helpers');
 
 test.use({ viewport: { width: 375, height: 667 } });

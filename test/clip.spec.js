@@ -1,7 +1,7 @@
 // @ts-check
 // Clips other than overflow: containment, overflow-clip-margin, clip-path.
 const { test, expect } = require('@playwright/test');
-const { checkLayout, expectLayoutGuards } = require('../lib/playwright');
+const { checkLayout, expectLayoutGuards } = require('../dist/playwright');
 const { HEAD, failing, labels } = require('./helpers');
 
 test.use({ viewport: { width: 375, height: 667 } });

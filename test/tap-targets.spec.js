@@ -1,6 +1,6 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
-const { checkLayout, expectLayoutGuards, runLayoutGuards } = require('../lib/playwright');
+const { checkLayout, expectLayoutGuards, runLayoutGuards } = require('../dist/playwright');
 const { HEAD, labels } = require('./helpers');
 
 test.use({ viewport: { width: 375, height: 667 } });

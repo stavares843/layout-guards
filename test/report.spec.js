@@ -1,6 +1,6 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
-const { formatReport, countOffenders, offendersOf, CHECKS } = require('../lib');
+const { formatReport, countOffenders, offendersOf, CHECKS } = require('../dist');
 
 const results = {
   clippedContent: [

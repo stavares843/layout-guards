@@ -2,7 +2,7 @@
 // What counts as hidden on purpose. Each case is reported once the hiding is
 // taken away, so a test fails if the rule that excuses it stops working.
 const { test, expect } = require('@playwright/test');
-const { checkLayout, expectLayoutGuards } = require('../lib/playwright');
+const { checkLayout, expectLayoutGuards } = require('../dist/playwright');
 const { HEAD, failing, labels } = require('./helpers');
 
 test.use({ viewport: { width: 375, height: 667 } });

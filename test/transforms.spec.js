@@ -2,7 +2,7 @@
 // Clip rects under scaled ancestors: client sizes are layout sizes, rects are
 // scaled, and the two have to be put on the same footing.
 const { test, expect } = require('@playwright/test');
-const { checkLayout, expectLayoutGuards } = require('../lib/playwright');
+const { checkLayout, expectLayoutGuards } = require('../dist/playwright');
 const { HEAD, failing, labels } = require('./helpers');
 
 test.use({ viewport: { width: 375, height: 667 } });

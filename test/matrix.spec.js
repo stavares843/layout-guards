@@ -1,7 +1,7 @@
 // @ts-check
 // layoutMatrix generates one test per route and width.
 const { test } = require('@playwright/test');
-const { layoutMatrix } = require('../lib/playwright');
+const { layoutMatrix } = require('../dist/playwright');
 
 layoutMatrix({
   test,

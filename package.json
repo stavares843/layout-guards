@@ -2,43 +2,43 @@
   "name": "layout-guards",
   "version": "0.1.0",
   "description": "In-page layout checks for Playwright and Cypress that catch broken mobile layouts a scrollWidth check misses: unreachable overflow, clipped content, scroll lock, fixed bars covering controls, tiny tap targets",
-  "main": "lib/index.js",
-  "types": "lib/index.d.ts",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "exports": {
     ".": {
       "import": {
-        "types": "./lib/index.d.mts",
-        "default": "./lib/index.mjs"
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
       },
       "require": {
-        "types": "./lib/index.d.ts",
-        "default": "./lib/index.js"
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
       }
     },
     "./playwright": {
       "import": {
-        "types": "./lib/playwright.d.mts",
-        "default": "./lib/playwright.mjs"
+        "types": "./dist/playwright.d.mts",
+        "default": "./dist/playwright.mjs"
       },
       "require": {
-        "types": "./lib/playwright.d.ts",
-        "default": "./lib/playwright.js"
+        "types": "./dist/playwright.d.ts",
+        "default": "./dist/playwright.js"
       }
     },
     "./cypress": {
       "import": {
-        "types": "./lib/cypress.d.mts",
-        "default": "./lib/cypress.mjs"
+        "types": "./dist/cypress.d.mts",
+        "default": "./dist/cypress.mjs"
       },
       "require": {
-        "types": "./lib/cypress.d.ts",
-        "default": "./lib/cypress.js"
+        "types": "./dist/cypress.d.ts",
+        "default": "./dist/cypress.js"
       }
     },
     "./package.json": "./package.json"
   },
   "files": [
-    "lib",
+    "dist",
     "README.md",
     "LICENSE"
   ],
