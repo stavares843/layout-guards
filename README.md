@@ -1,5 +1,7 @@
 # layout-guards
 
+[![npm](https://img.shields.io/npm/v/layout-guards)](https://www.npmjs.com/package/layout-guards)
+
 In-page layout checks for Playwright and Cypress that catch broken mobile and
 responsive layouts which the usual `scrollWidth <= innerWidth` check misses.
 
