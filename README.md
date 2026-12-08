@@ -56,10 +56,9 @@ want "no horizontal scroll at all".
 ## Install
 
 ```sh
-npm install --save-dev github:stavares843/layout-guards
+npm install --save-dev layout-guards
 ```
 
-Not on npm yet: the first npm release is on December 8, 2026.
 
 `@playwright/test` and `cypress` are optional peer dependencies: install the
 one you use. Node 20 or later.
