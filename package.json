@@ -4,6 +4,16 @@
   "description": "In-page layout checks for Playwright and Cypress that catch broken mobile layouts a scrollWidth check misses: unreachable overflow, clipped content, scroll lock, fixed bars covering controls, tiny tap targets",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "playwright": [
+        "dist/playwright.d.ts"
+      ],
+      "cypress": [
+        "dist/cypress.d.ts"
+      ]
+    }
+  },
   "exports": {
     ".": {
       "import": {
