@@ -279,7 +279,11 @@ its edges. If a fixed or sticky element that does not contain the control is
 on top at any of them, it is reported with the overlap in pixels and, in
 `covered`, the share of the points that are covered (0 to 1). For the last control on a page, "as far as the page allows"
 is the page scrolled to its end. A fixed overlay with `pointer-events: none`
-lets taps through and is not reported. While a modal dialog is open only the
+lets taps through and is not reported. A control too tall to sit clear of the
+bars at once (a tab panel with `tabindex="0"`, say) is checked by its ends
+instead: each end is scrolled as far out from under the bars as the page
+allows, and the control is reported only when one end stays covered, with
+`side` set to `top` or `bottom` and `covered` 1. While a modal dialog is open only the
 controls inside it are probed. The check scrolls the page, and any container on
 the way, overflow: hidden ones included, and puts every scroll position back
 afterwards.

@@ -1080,6 +1080,65 @@ export function runLayoutGuards(options?: LayoutGuardOptions, win?: Window): Lay
     return cover;
   }
 
+  // Height of the fixed and sticky boxes along the top and bottom edges of the viewport.
+  function stuckExtent(): number {
+    let top = 0;
+    let bottom = 0;
+    for (const el of doc.querySelectorAll('body *')) {
+      const p = style(el).position;
+      if ((p !== 'fixed' && p !== 'sticky') || isExcluded(el) || !visibleRect(el)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < vw / 2 || r.height >= vh / 2) continue;
+      if (r.top <= tol) top = Math.max(top, r.bottom);
+      else if (r.bottom >= vh - tol) bottom = Math.max(bottom, vh - r.top);
+    }
+    return top + bottom;
+  }
+
+  // Scrolls each end of a tall control as far clear of the bars as the page allows; the first end still covered is reported.
+  function edgeCovered(el: El, own: Element | null): Offender | null {
+    for (const end of ['start', 'end'] as const) {
+      el.scrollIntoView({ block: end, inline: 'nearest', behavior: 'instant' as ScrollBehavior });
+      let hit = coverAtEdge(el, own, end);
+      if (!hit) continue;
+      const r0 = el.getBoundingClientRect();
+      const cr0 = hit.getBoundingClientRect();
+      w.scrollBy({ top: end === 'start' ? r0.top - cr0.bottom : r0.bottom - cr0.top, behavior: 'instant' as ScrollBehavior });
+      hit = coverAtEdge(el, own, end);
+      if (!hit) continue;
+      const r = el.getBoundingClientRect();
+      const cr = hit.getBoundingClientRect();
+      const px = Math.max(0, Math.min(r.bottom, cr.bottom) - Math.max(r.top, cr.top));
+      const pos = style(hit).position;
+      return offender('fixedOverlap', el, r, {
+        dx: w.scrollX,
+        dy: w.scrollY,
+        culprit: culpritOf(hit, 'position:' + pos),
+        px: px,
+        side: end === 'start' ? 'top' : 'bottom',
+        covered: 1,
+        message:
+          'its ' + (end === 'start' ? 'top' : 'bottom') + ' is covered ' + Math.round(px) + 'px by ' + shortName(hit) + ' (position:' + pos +
+          ') at every scroll position',
+      });
+    }
+    return null;
+  }
+
+  // The bar over a row of points just inside one end of the control, or null.
+  function coverAtEdge(el: Element, own: Element | null, end: 'start' | 'end'): El | null {
+    const r = el.getBoundingClientRect();
+    const y = end === 'start' ? r.top + 2 : r.bottom - 2;
+    if (y < 0 || y >= vh) return null;
+    for (const fx of [1 / 2, 1 / 6, 5 / 6]) {
+      const x = r.left + r.width * fx;
+      if (x < 0 || x >= vw) continue;
+      const c = coverAt(el, own, x, y);
+      if (c) return c;
+    }
+    return null;
+  }
+
   function probeFixedOverlap(): Offender[] {
     const out: Offender[] = [];
     let anyStuck = false;
@@ -1100,8 +1159,14 @@ export function runLayoutGuards(options?: LayoutGuardOptions, win?: Window): Lay
       } catch (e) {
         el.scrollIntoView();
       }
-      const r = el.getBoundingClientRect();
       const own = stuckAncestor(el);
+      // Too tall to sit clear of the bars at once: report it only when one of its ends cannot scroll out from under a bar.
+      if (el.getBoundingClientRect().height > vh - stuckExtent()) {
+        const hit = edgeCovered(el, own);
+        if (hit) out.push(hit);
+        return;
+      }
+      const r = el.getBoundingClientRect();
       // A 3x3 grid of points inset from the edges, centre first: a bar over
       // the lower third of a tall button misses the centre.
       let probes = 0;

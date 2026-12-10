@@ -52,6 +52,24 @@ test.describe('probing', () => {
     expect(o.message).toBe('covered 30px by nav.bar (position:fixed) even when scrolled into view (3 of 9 points)');
   });
 
+  test('a control too tall to clear a sticky header and a bottom bar at once is not reported when both ends scroll clear', async ({ page }) => {
+    await page.setContent(`${HEAD}<header style="position:sticky;top:0;height:57px;background:#ccc">Header</header>
+      <main><div role="tabpanel" tabindex="0" class="panel" style="height:950px">Panel</div><div style="height:80px"></div></main>
+      <nav class="bar" style="position:fixed;bottom:0;left:0;right:0;height:64px;background:#222"></nav>`);
+    const res = await checkLayout(page, { checks: ['fixedOverlap'] });
+    expect(res.results.fixedOverlap).toEqual([]);
+  });
+
+  test('a control taller than the screen is reported when its end stays under the bar', async ({ page }) => {
+    await page.setContent(`${HEAD}<main><div role="tabpanel" tabindex="0" class="panel" style="height:1200px">Panel</div></main>
+      <nav class="bar" style="position:fixed;bottom:0;left:0;right:0;height:64px;background:#222"></nav>`);
+    const res = await checkLayout(page, { checks: ['fixedOverlap'] });
+    expect(res.results.fixedOverlap).toHaveLength(1);
+    const o = res.results.fixedOverlap[0];
+    expect(o).toMatchObject({ label: 'div "Panel"', px: 64, side: 'bottom', culprit: { label: 'nav.bar', reason: 'position:fixed' } });
+    expect(o.message).toBe('its bottom is covered 64px by nav.bar (position:fixed) at every scroll position');
+  });
+
   test('a fully covered control reports a covered share of 1', async ({ page }) => {
     await page.goto('/bottom-bar-broken');
     const res = await checkLayout(page, { checks: ['fixedOverlap'] });
