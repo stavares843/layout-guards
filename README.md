@@ -386,6 +386,13 @@ The fixtures in `test/site/pages` come in pairs: each `*-broken.html` must fail
 with the expected check and offender, and its `*-fixed.html` twin must pass all
 five checks, at 320 and 375px wide. They are not part of the published package.
 
+## Related tools
+
+- [cookie-consent-check](https://github.com/stavares843/cookie-consent-check): prove nothing tracks before consent is given
+- [playwright-cross-tab](https://github.com/stavares843/playwright-cross-tab): act in one tab, check the other tabs update
+- [playwright-fake-media](https://github.com/stavares843/playwright-fake-media): give the browser a fake camera and microphone fed from a video file
+- [stale-skips](https://github.com/stavares843/stale-skips): find skipped tests whose blocking issue is already resolved
+
 ## License
 
 MIT
